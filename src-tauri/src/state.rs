@@ -96,6 +96,9 @@ pub struct AppState {
     pub pending_sites: PendingSites,
     /// The resident heartbeat loop while home mode is on (`None` = stopped).
     pub home_runner: StdMutex<Option<AbortHandle>>,
+    /// The daemon connection that lets a paired phone run tasks here while
+    /// "use from phone" is on (`None` = off). remote.rs
+    pub remote_daemon: StdMutex<Option<AbortHandle>>,
 }
 
 impl AppState {
@@ -110,6 +113,7 @@ impl AppState {
             pending_connectors: Arc::new(StdMutex::new(HashMap::new())),
             pending_sites: Arc::new(StdMutex::new(HashMap::new())),
             home_runner: StdMutex::new(None),
+            remote_daemon: StdMutex::new(None),
         }
     }
 }

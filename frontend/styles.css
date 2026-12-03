@@ -850,3 +850,31 @@ button[hidden], [hidden] { display: none !important; }
 #btn-stop-speech { color: var(--accent-warm); }
 #voice-settings-status, #history-status { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 720px) { .brand { flex: 1; } .top-actions { width: 100%; } .history-row { flex-direction: column; } }
+
+/* ── Phone pairing (remote.rs) ─────────────────────────────────────── */
+.qr-box {
+  display: flex;
+  justify-content: center;
+  margin: 8px auto 6px;
+}
+.qr-box svg {
+  width: 220px;
+  height: 220px;
+  background: #fff;
+  border-radius: 6px;
+}
+.login-qr-wrap { margin: 4px 0 10px; }
+.login-qr-note, .remote-qr-note, .remote-intro {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-dim, #999);
+  margin: 4px 0 8px;
+}
+.remote-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+#btn-remote.on { border-color: #2e9d57; color: #2e9d57; }

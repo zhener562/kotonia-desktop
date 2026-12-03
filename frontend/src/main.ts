@@ -78,6 +78,7 @@ const approvalDeny = element<HTMLButtonElement>('approval-deny');
 const loginModal = element<HTMLDivElement>('login-modal');
 const loginCode = element<HTMLParagraphElement>('login-code');
 const loginStatus = element<HTMLParagraphElement>('login-status');
+const loginQr = element<HTMLDivElement>('login-qr');
 const loginCancel = element<HTMLButtonElement>('login-cancel');
 const loginOpenBrowser = element<HTMLButtonElement>('login-open-browser');
 const previewPane = element<HTMLElement>('preview-pane');
@@ -563,6 +564,10 @@ async function startLogin() {
   }
 
   loginCode.textContent = session.user_code;
+  loginQr.innerHTML = '';
+  invoke('login_qr', { verificationUri: session.verification_uri, userCode: session.user_code })
+    .then((svg) => { loginQr.innerHTML = svg; })
+    .catch(() => {});
   loginStatus.textContent = `ブラウザで承認するまで待機中… (${Math.max(1, Math.round(session.expires_in / 60))} 分で失効)`;
   loginOpenBrowser.onclick = () => {
     invoke('open_login_help', { url: session.verification_uri }).catch((e) => {
@@ -2144,8 +2149,122 @@ window.addEventListener('pointerdown', () => {
     ttsAudioCtx.resume().catch(() => {});
   }
 });
+// ── Use from phone (remote.rs) ─────────────────────────────────────────
+// A paired phone sends tasks through kotonia.ai to the daemon this window
+// runs in the background. Only phones that scanned this PC's QR are
+// accepted (enforced by the backend). The choice is remembered per machine.
+const REMOTE_LS_KEY = 'kotonia.remote.enabled';
+const btnRemote = element<HTMLButtonElement>('btn-remote');
+const remoteModal = element<HTMLDivElement>('remote-modal');
+const remoteEnabled = element<HTMLInputElement>('remote-enabled');
+const remoteStatus = element<HTMLParagraphElement>('remote-status');
+const remoteQr = element<HTMLDivElement>('remote-qr');
+const remoteQrNote = element<HTMLParagraphElement>('remote-qr-note');
+let remoteQrTimer = null;
+
+function remoteWanted() {
+  try { return localStorage.getItem(REMOTE_LS_KEY) === '1'; } catch { return false; }
+}
+
+function setRemoteWanted(on) {
+  try { localStorage.setItem(REMOTE_LS_KEY, on ? '1' : '0'); } catch {}
+}
+
+async function renderRemote() {
+  let status = { running: false, logged_in: false };
+  try { status = await invoke('remote_status'); } catch {}
+  remoteEnabled.checked = status.running;
+  btnRemote.classList.toggle('on', status.running);
+  btnRemote.textContent = status.running ? '📱 スマホ: オン' : '📱 スマホ';
+  if (!status.logged_in) {
+    remoteStatus.textContent = '先にログインしてください。';
+    remoteStatus.className = 'login-status error';
+  } else {
+    remoteStatus.textContent = status.running
+      ? '受け付けています。つないだスマホから頼めます。'
+      : 'オフです。スマホからは頼めません。';
+    remoteStatus.className = 'login-status' + (status.running ? ' approved' : '');
+  }
+  return status;
+}
+
+async function startRemote() {
+  try {
+    await invoke('remote_start');
+    setRemoteWanted(true);
+  } catch (e) {
+    remoteStatus.textContent = 'エラー: ' + String(e);
+    remoteStatus.className = 'login-status error';
+    throw e;
+  }
+}
+
+function hideRemoteQr() {
+  if (remoteQrTimer) { clearInterval(remoteQrTimer); remoteQrTimer = null; }
+  remoteQr.hidden = true;
+  remoteQr.innerHTML = '';
+  remoteQrNote.hidden = true;
+}
+
+async function showRemoteQr() {
+  hideRemoteQr();
+  try {
+    const status = await renderRemote();
+    if (!status.running) await startRemote();
+    const qr = await invoke('remote_pair');
+    remoteQr.innerHTML = qr.svg;
+    remoteQr.hidden = false;
+    remoteQrNote.hidden = false;
+    let left = qr.expires_in;
+    const tick = () => {
+      remoteQrNote.textContent =
+        `スマホのカメラで読み取ってください (1 回だけ使えます。あと ${Math.max(0, Math.ceil(left / 60))} 分)`;
+      if (left <= 0) hideRemoteQr();
+      left -= 5;
+    };
+    tick();
+    remoteQrTimer = setInterval(tick, 5000);
+    await renderRemote();
+  } catch (e) {
+    remoteStatus.textContent = 'エラー: ' + String(e);
+    remoteStatus.className = 'login-status error';
+  }
+}
+
+btnRemote.addEventListener('click', () => {
+  remoteModal.classList.remove('hidden');
+  void renderRemote();
+});
+element<HTMLButtonElement>('remote-close').addEventListener('click', () => {
+  hideRemoteQr();
+  remoteModal.classList.add('hidden');
+});
+element<HTMLButtonElement>('remote-pair').addEventListener('click', () => { void showRemoteQr(); });
+remoteEnabled.addEventListener('change', async () => {
+  if (remoteEnabled.checked) {
+    await startRemote().catch(() => {});
+  } else {
+    hideRemoteQr();
+    await invoke('remote_stop').catch(() => {});
+    setRemoteWanted(false);
+  }
+  await renderRemote();
+});
+
+async function resumeRemote() {
+  if (!remoteWanted()) { await renderRemote(); return; }
+  try {
+    const status = await invoke('remote_status');
+    if (status.logged_in && !status.running) await invoke('remote_start');
+  } catch (e) {
+    console.error('remote_start failed', e);
+  }
+  await renderRemote();
+}
+
 refreshAuth();
 setInterval(refreshAuth, 60_000);
+void resumeRemote();
 setSessionLabel();
 renderWorkspaceLabel();
 void checkForUpdate();

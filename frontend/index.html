@@ -45,6 +45,7 @@
       <button id="btn-stop-speech" type="button" hidden>音声停止</button>
       <button id="btn-home-toggle" type="button" title="記憶ファイル・メールなどのつながり・定期チェックを使う (切り替えると新しいセッション)">🏠 ホーム: オフ</button>
       <button id="btn-home-panel" type="button" title="定期チェックの結果と設定" hidden>フィード<span id="home-badge" class="home-badge" hidden></span></button>
+      <button id="btn-remote" type="button" title="スマホからこの PC に作業を頼む">📱 スマホ</button>
       <button id="btn-toggle-preview" type="button" title="プレビューペイン表示切替" hidden>▶ プレビュー</button>
     </div>
   </header>
@@ -286,10 +287,32 @@
         ブラウザで kotonia.ai を開き、下のコードを入力して承認してください。
       </p>
       <p id="login-code" class="login-code">――――――</p>
+      <div class="login-qr-wrap">
+        <div id="login-qr" class="qr-box" aria-label="ログイン用の QR コード"></div>
+        <p class="login-qr-note">kotonia.ai にログインしているスマホなら、この QR をカメラで読み取って承認するだけでも使えます。</p>
+      </div>
       <p id="login-status" class="login-status">準備中…</p>
       <div class="modal-actions">
         <button id="login-cancel" type="button" class="btn-deny">閉じる</button>
         <button id="login-open-browser" type="button" class="btn-approve">ブラウザで開く</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="remote-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="remote-title">
+    <div class="modal-body">
+      <h2 id="remote-title">スマホから使う</h2>
+      <p class="remote-intro">
+        スマホからこの PC に作業を頼めます。この画面を開いている間だけ受け付けます。
+        つなげるのは、下の QR を読み取ったスマホだけです (同じアカウントでも、読み取っていない端末からは操作できません)。
+      </p>
+      <label class="remote-toggle"><input id="remote-enabled" type="checkbox"> スマホから使う</label>
+      <p id="remote-status" class="login-status" role="status"></p>
+      <div id="remote-qr" class="qr-box" hidden></div>
+      <p id="remote-qr-note" class="remote-qr-note" hidden></p>
+      <div class="modal-actions">
+        <button id="remote-close" type="button" class="btn-deny">閉じる</button>
+        <button id="remote-pair" type="button" class="btn-approve">スマホとつなぐ (QR)</button>
       </div>
     </div>
   </div>

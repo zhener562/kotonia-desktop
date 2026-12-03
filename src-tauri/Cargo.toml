@@ -30,6 +30,9 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "str
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 base64 = "0.22"
 dirs = "5"
+# QR code for pairing a phone (remote.rs). SVG only: the default `image`
+# feature would pull the whole image crate for a few dozen squares.
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 
 [target.'cfg(windows)'.dependencies]
 # std::fs::canonicalize returns `\\?\C:\...` verbatim paths on Windows,

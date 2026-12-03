@@ -5,6 +5,7 @@ mod commands;
 mod ditto;
 mod history;
 mod persona;
+mod remote;
 mod response;
 mod speech;
 mod state;
@@ -98,6 +99,11 @@ fn main() {
             commands::tts_speak,
             commands::ditto_speak,
             commands::stt_transcribe,
+            remote::remote_status,
+            remote::remote_start,
+            remote::remote_stop,
+            remote::remote_pair,
+            remote::login_qr,
             updater::check_for_update,
             updater::install_update,
         ])

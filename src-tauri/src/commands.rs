@@ -22,7 +22,7 @@ use kotonia_cli::home::workspace::HomeDir;
 /// Default model alias. Resolves through kotonia-cli's provider registry to
 /// the hosted `/api/v1/chat/completions` endpoint, authenticating with the
 /// device_token from `~/.kotonia/daemon.json`.
-const DEFAULT_MODEL: &str = "kotonia-llm-basic";
+pub(crate) const DEFAULT_MODEL: &str = "kotonia-llm-basic";
 
 /// Default engine. `react` drives kotonia-cli's own ReAct loop over a
 /// hosted provider; `claude-code` swaps in the `claude` CLI as a
@@ -54,7 +54,7 @@ fn resolve_engine(engine: Option<&str>, model: Option<&str>) -> Result<EngineCho
 /// Default agent workspace under the user's home. Used when the frontend
 /// has not yet picked a workspace via the directory dialog (i.e. first
 /// launch). Created on first use.
-fn default_workspace_root() -> Result<PathBuf, String> {
+pub(crate) fn default_workspace_root() -> Result<PathBuf, String> {
     let home = dirs::home_dir().ok_or_else(|| "home directory not found".to_string())?;
     let root = home.join(".kotonia").join("desktop").join("workspace");
     std::fs::create_dir_all(&root).map_err(|e| format!("create {}: {e}", root.display()))?;
