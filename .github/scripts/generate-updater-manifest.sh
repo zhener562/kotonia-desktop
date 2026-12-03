@@ -23,11 +23,14 @@ find_one() {
   printf '%s' "$result"
 }
 
-linux_appimage_bundle=$(find_one '*.AppImage')
-linux_deb_bundle=$(find_one '*.deb')
-macos_bundle=$(find_one '*.app.tar.gz')
-windows_nsis_bundle=$(find_one '*-setup.exe')
-windows_msi_bundle=$(find_one '*.msi')
+# Match our own bundles by name. The AppImage output directory can also hold
+# the bundler's tools (v0.1.31: linuxdeploy-07333c6-x86_64.AppImage, unsigned),
+# and `find -quit` picked that up instead of the app.
+linux_appimage_bundle=$(find_one 'kotonia-desktop_*.AppImage')
+linux_deb_bundle=$(find_one 'kotonia-desktop_*.deb')
+macos_bundle=$(find_one 'kotonia-desktop*.app.tar.gz')
+windows_nsis_bundle=$(find_one 'kotonia-desktop_*-setup.exe')
+windows_msi_bundle=$(find_one 'kotonia-desktop_*.msi')
 
 for bundle in \
   "$linux_appimage_bundle" \
