@@ -115,7 +115,7 @@ The browser integration test lives in the sibling `kotonia-cli` repository:
 `cargo test --lib chromium_round_trip -- --ignored --nocapture`. It uses real
 headless Chrome against localhost. Desktop frontend checks: `npm test`.
 
-Release order: publish `kotonia-cli v0.1.24` first, then build/release Desktop.
+Release order: publish `kotonia-cli v0.1.25` first, then build/release Desktop.
 The desktop workflow pins that CLI tag, and its lockfile records the same version.
 
 History/voice behavior, storage compatibility and validation commands are
@@ -275,3 +275,8 @@ on disk.
   - Workarounds if you really need to type long Japanese now: compose
     in an external editor and paste. T1 may add a "compose in
     $EDITOR" button if this becomes a recurring problem.
+
+Desktop v0.1.35 includes the native agent `screenshot()` tool: OS-mediated capture,
+phone approval for remote tasks, and image inspection by the configured model.
+Denied or failed captures stop retrying for that turn. Linux uses the desktop
+portal; macOS needs Screen Recording permission; Windows needs an unlocked desktop.
