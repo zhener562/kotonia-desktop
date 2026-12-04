@@ -50,9 +50,9 @@ jobs:
           # Pin the dependency so rerunning a desktop tag reproduces the
           # original binary. Update this tag intentionally when taking a new
           # kotonia-cli release into kotonia-desktop.
-          # v0.1.23 — folder mode reads Windows paths (fixes v0.1.22).
+          # v0.1.24 — at most 3 approvals per remote task.
           # Publish the CLI tag before building/releasing this desktop version.
-          ref: v0.1.23
+          ref: v0.1.24
           path: kotonia-cli
 
       - name: Install Node.js
