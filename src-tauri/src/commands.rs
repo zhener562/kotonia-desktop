@@ -359,6 +359,7 @@ pub async fn submit_task(
     let approval_mode = match approval.as_deref().unwrap_or("allowlist") {
         "allowlist" => ApprovalMode::Allowlist,
         "smart" => ApprovalMode::Smart,
+        "folder" => ApprovalMode::Folder,
         "all" => ApprovalMode::All,
         other => return Err(format!("unknown approval mode `{other}`")),
     };

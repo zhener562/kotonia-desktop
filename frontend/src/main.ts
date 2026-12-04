@@ -2231,9 +2231,49 @@ async function showRemoteQr() {
   }
 }
 
+// Folders the agent may change without asking (besides its workspace). Only
+// editable here on the PC; the agent is refused any command naming the list.
+const remoteFolderList = element<HTMLUListElement>('remote-folder-list');
+
+function renderFolders(list) {
+  remoteFolderList.innerHTML = '';
+  for (const path of list) {
+    const li = document.createElement('li');
+    const span = document.createElement('span');
+    span.textContent = path;
+    span.title = path;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '外す';
+    remove.addEventListener('click', async () => {
+      try { renderFolders(await invoke('trusted_folders_remove', { path })); } catch (e) {
+        remoteStatus.textContent = 'エラー: ' + String(e);
+      }
+    });
+    li.append(span, remove);
+    remoteFolderList.appendChild(li);
+  }
+}
+
+async function loadFolders() {
+  try { renderFolders(await invoke('trusted_folders')); } catch {}
+}
+
+element<HTMLButtonElement>('remote-folder-add').addEventListener('click', async () => {
+  const dialog = window.__TAURI__?.dialog;
+  if (!dialog) return;
+  const picked = await dialog.open({ directory: true, multiple: false, title: '秘書に任せるフォルダを選択' });
+  if (!picked) return;
+  try { renderFolders(await invoke('trusted_folders_add', { path: picked })); } catch (e) {
+    remoteStatus.textContent = 'エラー: ' + String(e);
+    remoteStatus.className = 'login-status error';
+  }
+});
+
 btnRemote.addEventListener('click', () => {
   remoteModal.classList.remove('hidden');
   void renderRemote();
+  void loadFolders();
 });
 element<HTMLButtonElement>('remote-close').addEventListener('click', () => {
   hideRemoteQr();

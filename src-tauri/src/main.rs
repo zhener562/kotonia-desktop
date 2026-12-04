@@ -104,6 +104,9 @@ fn main() {
             remote::remote_stop,
             remote::remote_pair,
             remote::login_qr,
+            remote::trusted_folders,
+            remote::trusted_folders_add,
+            remote::trusted_folders_remove,
             updater::check_for_update,
             updater::install_update,
         ])

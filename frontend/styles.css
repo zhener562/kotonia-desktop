@@ -878,3 +878,9 @@ button[hidden], [hidden] { display: none !important; }
   font-size: 14px;
 }
 #btn-remote.on { border-color: #2e9d57; color: #2e9d57; }
+
+.remote-folders { margin: 10px 0; padding-top: 8px; border-top: 1px solid var(--border); }
+.remote-folders-title { font-size: 13px; margin: 0 0 4px; }
+.remote-folder-list { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.remote-folder-list li { display: flex; align-items: center; gap: 8px; font-size: 12px; font-family: ui-monospace, monospace; }
+.remote-folder-list li span { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

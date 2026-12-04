@@ -86,7 +86,9 @@ pub async fn remote_start(state: State<'_, AppState>) -> Result<(), String> {
         model: DEFAULT_MODEL.to_string(),
         provider: None,
         engine: "react".to_string(),
-        approval: ApprovalMode::Allowlist,
+        // Inside the trusted folders (the workspace + folders added here on the
+        // PC) work runs without asking; anything else asks the phone.
+        approval: ApprovalMode::Folder,
         in_place: true,
         // The phone's pairing is the gate; there is no Telegram/Discord
         // approval step in the desktop.
@@ -107,6 +109,35 @@ pub fn remote_stop(state: State<'_, AppState>) {
     if let Some(handle) = state.remote_daemon.lock().unwrap().take() {
         handle.abort();
     }
+}
+
+/// The folders the agent may change without asking, besides its workspace
+/// (`~/.kotonia/trusted_folders.json`). Edited only here, on the PC: the
+/// agent itself is refused any command naming that file.
+#[tauri::command]
+pub fn trusted_folders() -> Vec<String> {
+    kotonia_cli::agent::folders::load()
+        .into_iter()
+        .map(|p| p.display().to_string())
+        .collect()
+}
+
+#[tauri::command]
+pub fn trusted_folders_add(path: String) -> Result<Vec<String>, String> {
+    let mut list = kotonia_cli::agent::folders::load();
+    list.push(std::path::PathBuf::from(path));
+    kotonia_cli::agent::folders::save(&list)?;
+    Ok(trusted_folders())
+}
+
+#[tauri::command]
+pub fn trusted_folders_remove(path: String) -> Result<Vec<String>, String> {
+    let list: Vec<_> = kotonia_cli::agent::folders::load()
+        .into_iter()
+        .filter(|p| p.display().to_string() != path)
+        .collect();
+    kotonia_cli::agent::folders::save(&list)?;
+    Ok(trusted_folders())
 }
 
 /// A fresh single-use QR for a phone to scan (10 minutes).

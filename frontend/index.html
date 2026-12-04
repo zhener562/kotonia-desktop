@@ -33,6 +33,7 @@
       <select id="approval-select" title="コマンドを実行する前の確認。おまかせ = 許可リストに無いコマンドを AI が安全確認し、危なそうなときだけ聞く">
         <option value="allowlist" selected>確認: 標準</option>
         <option value="smart">確認: おまかせ</option>
+        <option value="folder">確認: 作業フォルダはおまかせ</option>
         <option value="all">確認: 毎回</option>
       </select>
       <select id="output-mode" title="応答モードを切替">
@@ -308,6 +309,15 @@
       </p>
       <label class="remote-toggle"><input id="remote-enabled" type="checkbox"> スマホから使う</label>
       <p id="remote-status" class="login-status" role="status"></p>
+      <div class="remote-folders">
+        <h3 class="remote-folders-title">秘書に任せるフォルダ</h3>
+        <p class="remote-intro">
+          この中のファイルの作成・移動・削除は、確認なしで任せます。外の操作は、スマホに確認が届きます。
+          作業フォルダ (<span id="remote-workspace">~/.kotonia/desktop/workspace</span>) はいつも入っています。
+        </p>
+        <ul id="remote-folder-list" class="remote-folder-list"></ul>
+        <button id="remote-folder-add" type="button">フォルダを足す…</button>
+      </div>
       <div id="remote-qr" class="qr-box" hidden></div>
       <p id="remote-qr-note" class="remote-qr-note" hidden></p>
       <div class="modal-actions">
