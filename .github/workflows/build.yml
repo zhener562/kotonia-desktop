@@ -50,9 +50,9 @@ jobs:
           # Pin the dependency so rerunning a desktop tag reproduces the
           # original binary. Update this tag intentionally when taking a new
           # kotonia-cli release into kotonia-desktop.
-          # v0.1.21 — phone pairing offers, daemon workspace option.
+          # v0.1.22 — folder approval mode (trusted folders).
           # Publish the CLI tag before building/releasing this desktop version.
-          ref: v0.1.21
+          ref: v0.1.22
           path: kotonia-cli
 
       - name: Install Node.js
