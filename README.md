@@ -115,7 +115,7 @@ The browser integration test lives in the sibling `kotonia-cli` repository:
 `cargo test --lib chromium_round_trip -- --ignored --nocapture`. It uses real
 headless Chrome against localhost. Desktop frontend checks: `npm test`.
 
-Release order: publish `kotonia-cli v0.1.25` first, then build/release Desktop.
+Release order: publish `kotonia-cli v0.1.26` first, then build/release Desktop.
 The desktop workflow pins that CLI tag, and its lockfile records the same version.
 
 History/voice behavior, storage compatibility and validation commands are
@@ -280,3 +280,6 @@ Desktop v0.1.35 includes the native agent `screenshot()` tool: OS-mediated captu
 phone approval for remote tasks, and image inspection by the configured model.
 Denied or failed captures stop retrying for that turn. Linux uses the desktop
 portal; macOS needs Screen Recording permission; Windows needs an unlocked desktop.
+
+Desktop v0.1.36 adds `Eve (Qwen4 512K · Think)` and `Eve (Qwen4 512K · Fast)` options
+to the engine selector, backed by `kotonia-cli v0.1.26` (`kotonia-qwen4`, 512K native context).

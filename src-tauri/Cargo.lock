@@ -2117,7 +2117,7 @@ dependencies = [
 
 [[package]]
 name = "kotonia-cli"
-version = "0.1.25"
+version = "0.1.26"
 dependencies = [
  "ashpd",
  "async-trait",
@@ -2141,7 +2141,7 @@ dependencies = [
 
 [[package]]
 name = "kotonia-desktop"
-version = "0.1.35"
+version = "0.1.36"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
