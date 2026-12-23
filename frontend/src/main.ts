@@ -445,6 +445,13 @@ function setSessionLabel() {
   }
 }
 
+function parseEngineChoice(val: string): { engine: string; model: string | null } {
+  if (val.startsWith('react:')) {
+    return { engine: 'react', model: val.slice('react:'.length) };
+  }
+  return { engine: val, model: null };
+}
+
 async function ensureSession() {
   if (!sessionId) {
     sessionId = await invoke('new_session');
@@ -674,7 +681,9 @@ async function submitTaskOnce() {
   }
 
   const sid = await ensureSession();
-  const engine = engineSelect.value;
+  const parsed = parseEngineChoice(engineSelect.value);
+  const engine = parsed.engine;
+  const effectiveModel = DesktopUI.sessionModel ?? parsed.model;
   const workspacePath = currentWorkspace; // null → backend uses default
   promptSubmit.disabled = true;
   const submittingTaskId = crypto.randomUUID();
@@ -684,7 +693,7 @@ async function submitTaskOnce() {
     await invoke('submit_task', {
       prompt,
       sessionId: sid,
-      model: DesktopUI.sessionModel,
+      model: effectiveModel,
       taskId: submittingTaskId,
       desktopProfile: profile,
       voice: DesktopUI.voice,

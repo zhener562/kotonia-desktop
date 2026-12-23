@@ -116,9 +116,14 @@ namespace DesktopUI {
       closePreview();
       currentWorkspace = saved.context.workspace;
       sessionWorkspace = currentWorkspace;
-      sessionEngine = saved.context.engine;
       sessionModel = saved.context.model;
-      engineSelect.value = sessionEngine;
+      const optionValue =
+        saved.context.engine === 'react' &&
+        (saved.context.model === 'kotonia-qwen4:think' || saved.context.model === 'kotonia-qwen4')
+          ? `react:${saved.context.model}`
+          : saved.context.engine;
+      sessionEngine = optionValue;
+      engineSelect.value = optionValue;
       if (saved.context.profile) {
         profile = { ...DEFAULT_PROFILE, ...saved.context.profile };
         voice = copy(saved.context.voice);
